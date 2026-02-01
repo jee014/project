@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android System</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:#00ff00;
+  font-family:monospace;
+  padding:20px;
+  overflow:hidden;
+}
+
+#terminal{
+  white-space:pre-line;
+  font-size:16px;
+}
+
+.overlay{
+  position:fixed;
+  top:0;left:0;
+  width:100vw;
+  height:100vh;
+  background:rgba(0,0,0,0.85);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+  color:white;
+  font-family:Arial, sans-serif;
+}
+
+
+.popup{
+  background:#1f1f1f;
+  border-radius:8px;
+  width:90%;
+  max-width:320px;
+  padding:15px;
+  box-shadow:0 0 20px black;
+}
+
+.popup h3{
+  margin:0 0 10px;
+  font-size:16px;
+}
+
+.popup p{
+  font-size:14px;
+  color:#ccc;
+}
+
+.buttons{
+  display:flex;
+  justify-content:flex-end;
+  gap:15px;
+  margin-top:15px;
+}
+
+.btn{
+  color:#4da3ff;
+  font-size:14px;
+}
+
+
+#shutdown{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:black;
+  color:white;
+  font-size:22px;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+}
+
+
+*{
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+</style>
+</head>
+
+<body onclick="full()">
+
+<div id="terminal"></div>
+
+
+<div class="overlay" id="cameraPopup">
+  <div class="popup">
+    <h3>Allow Camera Access?</h3>
+    <p>Terminal Service wants to access your camera.</p>
+    <div class="buttons">
+      <div class="btn">DENY</div>
+      <div class="btn">ALLOW</div>
+    </div>
+  </div>
+</div>
+
+
+<div class="overlay" id="systemError">
+  <div class="popup">
+    <h3>System UI isn’t responding</h3>
+    <p>Do you want to close it?</p>
+    <div class="buttons">
+      <div class="btn">WAIT</div>
+      <div class="btn">CLOSE APP</div>
+    </div>
+  </div>
+</div>
+
+<div id="shutdown">Shutting down…</div>
+
+<script>
+
+history.pushState(null, null, location.href);
+window.onpopstate = () => history.pushState(null, null, location.href);
+
+
+setInterval(() => {
+  navigator.vibrate && navigator.vibrate([300,100,300]);
+}, 800);
+
+
+setInterval(() => {
+  document.documentElement.requestFullscreen?.().catch(()=>{});
+}, 1000);
+
+
+const lines = [
+  "> connecting to server...",
+  "> bypassing security...",
+  "> accessing storage...",
+  "> requesting camera permission...",
+  "> injecting payload...",
+  "> SYSTEM COMPROMISED"
+];
+
+let t = document.getElementById("terminal");
+let i = 0, j = 0;
+
+function typeLine(){
+  if(i < lines.length){
+    if(j < lines[i].length){
+      t.innerHTML += lines[i][j];
+      j++;
+      setTimeout(typeLine, 50);
+    } else {
+      t.innerHTML += "\n";
+      j = 0;
+      i++;
+      setTimeout(typeLine, 500);
+    }
+  } else {
+    showCameraPopup();
+  }
+}
+
+
+function showCameraPopup(){
+  document.getElementById("cameraPopup").style.display="flex";
+  setTimeout(showSystemError, 3000);
+}
+
+
+function showSystemError(){
+  document.getElementById("cameraPopup").style.display="none";
+  document.getElementById("systemError").style.display="flex";
+  setTimeout(shutdown, 3500);
+}
+
+
+function shutdown(){
+  document.getElementById("systemError").style.display="none";
+  document.getElementById("shutdown").style.display="flex";
+  t.style.display="none";
+}
+
+function full(){
+  document.documentElement.requestFullscreen?.();
+}
+
+typeLine();
+</script>
+
+</body>
+</html>
